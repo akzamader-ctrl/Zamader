@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ডিজিটাল শর্ট লিস্ট</title>
+<meta name="claude:search" content="বাংলা ডিজিটাল শর্ট লিস্ট। দোকানের নাম, মাল ও পরিমাণ লিখে অর্ডার তালিকা রাখা, কপি করা ও WhatsApp-এ পাঠানো যায়।">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f3;--card:#fff;--ink:#12302e;--mute:#557270;--main:#0b6e66;--on:#fff;--line:#c5d8d5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1e1d;--card:#172b29;--ink:#e3f1ef;--mute:#93b0ad;--main:#4cc2b6;--on:#06201d;--line:#2c4744;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1e1d;--card:#172b29;--ink:#e3f1ef;--mute:#93b0ad;--main:#4cc2b6;--on:#06201d;--line:#2c4744;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Hind Siliguri',sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{margin:0 0 12px;font-size:28px}h2{margin:0;font-size:19px}
+input,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px;width:100%}
+input{margin-bottom:8px}
+button{cursor:pointer}
+.go{background:var(--main);color:var(--on);border:0;font-weight:700}
+section{margin-top:18px;border-top:3px solid var(--main);background:var(--card);padding:12px}
+.row{display:flex;gap:8px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
+.row span{flex:1;overflow-wrap:anywhere}.row input{width:22px;height:22px;margin:0}
+.row button{width:auto;padding:4px 10px}
+.done span{text-decoration:line-through;color:var(--mute)}
+.acts{display:flex;gap:8px;margin-top:10px}
+p{color:var(--mute)}textarea{margin-top:8px}
+</style></head><body><main>
+<h1>ডিজিটাল শর্ট লিস্ট</h1>
+<input id="s" placeholder="দোকানের নাম" aria-label="দোকানের নাম">
+<input id="i" placeholder="মালের নাম" aria-label="মালের নাম">
+<input id="q" placeholder="পরিমাণ (যেমন ২ বক্স)" aria-label="পরিমাণ">
+<button class="go" id="add">লিস্টে যোগ করুন</button>
+<p id="msg" role="status"></p>
+<div id="list"></div>
+</main><script>
+var K='shortlist',d=[];
+try{d=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+var $=function(x){return document.getElementById(x)};
+function el(t,txt,c){var e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e}
+function save(){try{localStorage.setItem(K,JSON.stringify(d))}catch(e){$('msg').textContent='সেভ হয়নি। লিস্টটি কপি করে রাখুন।'}draw()}
+function draw(){
+ var L=$('list');L.textContent='';
+ if(!d.length){L.appendChild(el('p','লিস্ট খালি। দোকান ও মালের নাম লিখে যোগ করুন।'));return}
+ var g=new Map();d.forEach(function(x){if(!g.has(x.s))g.set(x.s,[]);g.get(x.s).push(x)});
+ g.forEach(function(items,shop){
+  var sec=el('section');sec.appendChild(el('h2',shop));
+  items.forEach(function(x){
+   var r=el('div','','row'+(x.ok?' done':'')),c=el('input'),b=el('button','মুছুন');
+   c.type='checkbox';c.checked=x.ok;c.setAttribute('aria-label','ডেলিভারি হয়েছে');
+   c.onchange=function(){x.ok=c.checked;save()};
+   b.onclick=function(){if(b.textContent!=='নিশ্চিত?'){b.textContent='নিশ্চিত?';return}d.splice(d.indexOf(x),1);save()};
+   r.append(c,el('span',x.i+(x.q?' - '+x.q:'')),b);sec.appendChild(r)});
+  var text=function(){return shop+'\n'+items.filter(function(x){return !x.ok}).map(function(x,n){return (n+1)+'. '+x.i+(x.q?' - '+x.q:'')}).join('\n')};
+  var a=el('div','','acts'),cp=el('button','কপি করুন'),wa=el('button','WhatsApp','go');
+  cp.onclick=function(){var t=text(),fail=function(){var ta=el('textarea');ta.value=t;ta.rows=5;sec.appendChild(ta);ta.select()};
+   try{navigator.clipboard.writeText(t).then(function(){cp.textContent='কপি হয়েছে'},fail)}catch(e){fail()}};
+  wa.onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank')};
+  a.append(cp,wa);sec.appendChild(a);L.appendChild(sec)})}
+$('add').onclick=function(){
+ var s=$('s').value.trim(),i=$('i').value.trim();
+ if(!s||!i){$('msg').textContent='দোকান ও মালের নাম দুটোই লিখুন।';return}
+ $('msg').textContent='';d.push({s:s,i:i,q:$('q').value.trim(),ok:false});
+ $('i').value='';$('q').value='';save();$('i').focus()};
+draw();
+</script></body></html>
